@@ -13,7 +13,7 @@ FROM olist_customers_dataset
 GROUP BY customer_id 
 HAVING COUNT(*) >1
 
--- -- rendre la colonne non nulle : une clé primaire ne peut pas contenir de valeur NULL
+-- Rendre la colonne non nulle : une clé primaire ne peut pas contenir de valeur NULL
 
 ALTER TABLE olist_customers_dataset
 ALTER COLUMN customer_id NVARCHAR(50) NOT NULL;
@@ -22,10 +22,10 @@ ALTER COLUMN customer_id NVARCHAR(50) NOT NULL;
 
 ALTER TABLE olist_customers_dataset ADD CONSTRAINT PK_customers PRIMARY KEY (customer_id)
 
--- pas de clé primaire : un même code postal a plusieurs points GPS, donc le code postal seul ne suffit pas à identifier une ligne
+-- Pas de clé primaire : un même code postal a plusieurs points GPS, donc le code postal seul ne suffit pas à identifier une ligne
 
 -- Orders
--- on teste quelles colonnes peuvent être clé primaire
+-- On teste quelles colonnes peuvent être clé primaire
 
 SELECT COUNT(*) AS nb_null 
 FROM olist_orders_dataset 
@@ -41,11 +41,11 @@ HAVING COUNT(*) >1
 ALTER TABLE olist_orders_dataset
 ALTER COLUMN order_id NVARCHAR(50) NOT NULL;
 
--- ajout clé primaire
+-- Ajout clé primaire
 
 ALTER TABLE olist_orders_dataset ADD CONSTRAINT PK_orders PRIMARY KEY (order_id)
 
--- order_items
+-- Order_items
 -- A première vue, il n'y a pas de clé primaire seule : order_id et order_item_id ont des doublons, mais leur couple forme une clé primaire
 SELECT COUNT(*) AS nb_null 
 FROM olist_order_items_dataset 
@@ -76,8 +76,8 @@ HAVING COUNT(*) >1
 ALTER TABLE olist.dbo.olist_order_items_dataset
 ADD CONSTRAINT PK_order_items PRIMARY KEY (order_id, order_item_id);
 
---payments
--- clé primaire composée de order_id et payment_sequential
+-- Payments
+-- Clé primaire composée de order_id et payment_sequential
 
 SELECT COUNT(*) AS nb_null 
 FROM olist_order_payments_dataset 
@@ -103,8 +103,7 @@ SELECT order_id,payment_sequential, COUNT(*) from olist_order_payments_dataset g
 ALTER TABLE olist_order_payments_dataset
 ADD CONSTRAINT PK_order_payments PRIMARY KEY (order_id, payment_sequential);
 
---reviews
-
+-- Reviews
 
 SELECT COUNT(*) AS nb_vides
 FROM olist_order_reviews_dataset
@@ -135,8 +134,9 @@ ALTER COLUMN order_id NVARCHAR(50) NOT NULL;
 ALTER TABLE olist_order_reviews_dataset
 ADD CONSTRAINT PK_order_reviews PRIMARY KEY (review_id, order_id);
 
---products
--- on teste quelles colonnes peuvent être clé primaire
+-- Products
+-- On teste quelles colonnes peuvent être clé primaire
+
 SELECT COUNT(*) AS nb_vides
 FROM olist_products_dataset
 WHERE product_id IS NULL OR LTRIM(RTRIM(product_id)) = '';
@@ -152,7 +152,7 @@ ALTER COLUMN product_id NVARCHAR(50) NOT NULL;
 ALTER TABLE olist_products_dataset
 ADD CONSTRAINT PK_products PRIMARY KEY (product_id);
 
---sellers
+-- Sellers
 
 SELECT COUNT(*) AS nb_vides
 FROM olist_sellers_dataset
@@ -169,7 +169,8 @@ ALTER COLUMN seller_id nvarchar(50) NOT NULL;
 ALTER TABLE olist_sellers_dataset
 ADD CONSTRAINT PK_sellers PRIMARY KEY (seller_id);
 
---product category
+-- Product category
+
 SELECT COUNT(*) AS nb_vides
 FROM product_category_name_translation 
 WHERE product_category_name IS NULL OR LTRIM(RTRIM(product_category_name)) = '';
@@ -185,7 +186,7 @@ ALTER COLUMN product_category_name NVARCHAR(50) NOT NULL;
 ALTER TABLE olist.dbo.product_category_name_translation
 ADD CONSTRAINT PK_category_translation PRIMARY KEY (product_category_name);
 
---on regarde nos clé primaire
+-- On regarde nos clé primaire
 
 SELECT
     tc.TABLE_NAME,
@@ -199,7 +200,7 @@ ORDER BY tc.TABLE_NAME, kcu.ORDINAL_POSITION;
 
 SELECT TOP 5 * from olist_order_reviews_dataset
 
--- clé étrangère product_category_name : on vérifie que chaque catégorie de produit existe bien dans la table de traduction, qui possède la clé primaire
+-- Clé étrangère product_category_name : on vérifie que chaque catégorie de produit existe bien dans la table de traduction, qui possède la clé primaire
 
 SELECT COUNT(*) 
 FROM olist_products_dataset 
@@ -221,7 +222,7 @@ LEFT JOIN product_category_name_translation AS t ON p.product_category_name = t.
 WHERE p.product_category_name IS NOT NULL
   AND t.product_category_name IS NULL;
 
--- deux catégories manquantes dans la table de traduction : on les ajoute à la main
+-- Deux catégories manquantes dans la table de traduction : on les ajoute à la main
 
   INSERT INTO product_category_name_translation
     (product_category_name, product_category_name_english)
@@ -234,7 +235,7 @@ ADD CONSTRAINT FK_produits_categories
 FOREIGN KEY (product_category_name)
 REFERENCES product_category_name_translation (product_category_name);
 
--- même vérification : chaque customer_id de la table des commandes doit exister dans la table des clients
+-- Même vérification : chaque customer_id de la table des commandes doit exister dans la table des clients
 
 SELECT COUNT(*) AS nb_commandes_sans_client
 FROM olist_orders_dataset AS o
@@ -248,7 +249,7 @@ FOREIGN KEY (customer_id)
 REFERENCES olist_customers_dataset (customer_id);
 
 
--- même vérification : chaque product_id de la table des articles doit exister dans la table des produits
+-- Même vérification : chaque product_id de la table des articles doit exister dans la table des produits
 
 SELECT COUNT(*) AS nb_articles_sans_produit
 FROM olist_order_items_dataset AS i
@@ -262,7 +263,7 @@ FOREIGN KEY (product_id)
 REFERENCES olist_products_dataset (product_id);
 
 
--- même vérification : chaque seller_id de la table des articles doit exister dans la table des vendeurs
+-- Même vérification : chaque seller_id de la table des articles doit exister dans la table des vendeurs
 
 SELECT COUNT(*) AS nb_articles_sans_vendeur
 FROM olist_order_items_dataset AS i
@@ -275,7 +276,7 @@ ADD CONSTRAINT FK_articles_vendeurs
 FOREIGN KEY (seller_id)
 REFERENCES olist_sellers_dataset (seller_id);
 
--- même vérification : chaque order_id de la table des avis doit exister dans la table des commandes
+-- Même vérification : chaque order_id de la table des avis doit exister dans la table des commandes
 
 SELECT COUNT(*) AS nb_avis_sans_commande
 FROM olist_order_reviews_dataset AS r
@@ -288,7 +289,7 @@ ADD CONSTRAINT FK_avis_commandes
 FOREIGN KEY (order_id)
 REFERENCES olist_orders_dataset (order_id);
 
--- même vérification : chaque order_id de la table des paiements doit exister dans la table des commandes
+-- Même vérification : chaque order_id de la table des paiements doit exister dans la table des commandes
 
 SELECT COUNT(*) AS nb_paiements_sans_commande
 FROM olist_order_payments_dataset AS pa
@@ -301,7 +302,7 @@ ADD CONSTRAINT FK_paiements_commandes
 FOREIGN KEY (order_id)
 REFERENCES olist_orders_dataset (order_id);
 
--- même vérification : chaque order_id de la table des articles doit exister dans la table des commandes
+-- Même vérification : chaque order_id de la table des articles doit exister dans la table des commandes
 
 SELECT COUNT(*) AS nb_articles_sans_commande
 FROM olist_order_items_dataset AS i
@@ -315,14 +316,14 @@ FOREIGN KEY (order_id)
 REFERENCES olist_orders_dataset (order_id);
 
 
---on test si tout les order_id sont dans les order_id de paiment
+-- On test si tout les order_id sont dans les order_id de paiment
 
 SELECT COUNT(*) AS nb_commandes_sans_paiement
 FROM olist_orders_dataset AS o
 LEFT JOIN olist_order_payments_dataset AS pa ON o.order_id = pa.order_id
 WHERE pa.order_id IS NULL;
 
--- commandes sans aucun article, par statut
+-- Commandes sans aucun article, par statut
 SELECT o.order_status AS status
 FROM olist_orders_dataset AS o
 LEFT JOIN olist_order_payments_dataset AS pa ON o.order_id = pa.order_id
@@ -333,7 +334,7 @@ FROM olist_orders_dataset AS o
 LEFT JOIN olist_order_payments_dataset AS pa ON o.order_id = pa.order_id
 WHERE pa.order_id IS NULL;
 
--- commandes sans aucun article, par statut
+-- Commandes sans aucun article, par statut
 
 SELECT COUNT(*) AS nb_commandes_sans_article,o.order_status
 FROM olist_orders_dataset AS o
@@ -341,7 +342,7 @@ LEFT JOIN olist_order_items_dataset AS i ON o.order_id = i.order_id
 WHERE i.order_id IS NULL
 group by o.order_status
 
---commandes au statut created sans article, on regarde si elles ont quand même un paiement
+-- Commandes au statut created sans article, on regarde si elles ont quand même un paiement
 
 SELECT 
     o.order_id,
@@ -354,14 +355,16 @@ WHERE i.order_id IS NULL
   AND o.order_status = 'created'
 GROUP BY o.order_id, o.order_status;
 
---commandes expédiées ou facturées sans article, cas anormaux à documenter ».
+-- Commandes expédiées ou facturées sans article, cas anormaux à documenter ».
 
 SELECT o.order_id, o.order_status
 FROM olist_orders_dataset AS o
 LEFT JOIN olist_order_items_dataset AS i ON o.order_id = i.order_id
 WHERE i.order_id IS NULL
   AND o.order_status IN ('shipped', 'invoiced');
- -- dates incohérentes dans la table des commandes : on vérifie l'ordre achat → approbation → remise au transporteur → livraison
+
+ -- Dates incohérentes dans la table des commandes : on vérifie l'ordre achat → approbation → remise au transporteur → livraison
+
 SELECT
     SUM(CASE WHEN order_approved_at < order_purchase_timestamp THEN 1 ELSE 0 END) AS approbation_avant_achat,
     SUM(CASE WHEN order_delivered_carrier_date < order_approved_at THEN 1 ELSE 0 END) AS transporteur_avant_approbation,
